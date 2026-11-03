@@ -1,0 +1,7 @@
+Knight_Corner_Attacks_Anchored_v2
+01_Run: run_up/down/left/right (32x32)
+02_Block: block_up/down/left/right (32x32)
+03_Hurt: hurt (32x32)
+04_Spin: spin_attack (64x64, 8 frames)
+05_Original_Attacks: attack_up/down/left/right (32x32)
+06_Corner_Attacks: corner_slash_up_left/up_right/down_left/down_right (64x64, 3 frames each)

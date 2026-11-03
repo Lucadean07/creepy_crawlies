@@ -1,0 +1,185 @@
+{
+  "notes": [
+    "Revised corner attacks and spin, with anchored 64x64 frames for slash/spin/corner attacks.",
+    "Draw 64x64 frames at x-16, y-16 when your normal position is the top-left of a 32x32 character tile."
+  ],
+  "corner_attack_order": {
+    "corner_slash_down_left": [
+      "left",
+      "down_left",
+      "down"
+    ],
+    "corner_slash_down_right": [
+      "down",
+      "down_right",
+      "right"
+    ],
+    "corner_slash_up_right": [
+      "right",
+      "up_right",
+      "up"
+    ],
+    "corner_slash_up_left": [
+      "up",
+      "up_left",
+      "left"
+    ]
+  },
+  "spin_order": [
+    "up",
+    "up_right",
+    "right",
+    "down_right",
+    "down",
+    "down_left",
+    "left",
+    "up_left"
+  ],
+  "frame_sizes": {
+    "run": "32x32",
+    "block": "32x32",
+    "hurt": "32x32",
+    "original_attacks": "32x32",
+    "corner_attacks": "64x64",
+    "spin": "64x64"
+  },
+  "version": "v3 - fixed character position",
+  "poses": {
+    "up": {
+      "pixel_shift": [
+        0,
+        0
+      ],
+      "character_head_x": 31.59,
+      "head_top_y": 32.0
+    },
+    "up_right": {
+      "pixel_shift": [
+        -1,
+        0
+      ],
+      "character_head_x": 31.88,
+      "head_top_y": 32.0
+    },
+    "right": {
+      "pixel_shift": [
+        9,
+        0
+      ],
+      "character_head_x": 32.12,
+      "head_top_y": 32.0
+    },
+    "down_right": {
+      "pixel_shift": [
+        0,
+        0
+      ],
+      "character_head_x": 32.14,
+      "head_top_y": 32.0
+    },
+    "down": {
+      "pixel_shift": [
+        0,
+        12
+      ],
+      "character_head_x": 31.5,
+      "head_top_y": 32.0
+    },
+    "down_left": {
+      "pixel_shift": [
+        1,
+        0
+      ],
+      "character_head_x": 31.5,
+      "head_top_y": 33.0
+    },
+    "left": {
+      "pixel_shift": [
+        -8,
+        0
+      ],
+      "character_head_x": 31.82,
+      "head_top_y": 32.0
+    },
+    "up_left": {
+      "pixel_shift": [
+        3,
+        0
+      ],
+      "character_head_x": 31.73,
+      "head_top_y": 32.0
+    }
+  },
+  "updated_animations": {
+    "corner_slash_up_left": {
+      "sequence": [
+        "up",
+        "up_left",
+        "left"
+      ],
+      "frames": 3,
+      "frame_size": [
+        64,
+        64
+      ]
+    },
+    "corner_slash_down_left": {
+      "sequence": [
+        "left",
+        "down_left",
+        "down"
+      ],
+      "frames": 3,
+      "frame_size": [
+        64,
+        64
+      ]
+    },
+    "corner_slash_down_right": {
+      "sequence": [
+        "down",
+        "down_right",
+        "right"
+      ],
+      "frames": 3,
+      "frame_size": [
+        64,
+        64
+      ]
+    },
+    "corner_slash_up_right": {
+      "sequence": [
+        "right",
+        "up_right",
+        "up"
+      ],
+      "frames": 3,
+      "frame_size": [
+        64,
+        64
+      ]
+    },
+    "spin_attack": {
+      "sequence": [
+        "up",
+        "up_right",
+        "right",
+        "down_right",
+        "down",
+        "down_left",
+        "left",
+        "up_left"
+      ],
+      "frames": 8,
+      "frame_size": [
+        64,
+        64
+      ]
+    }
+  },
+  "rendering_offset": {
+    "x": -16,
+    "y": -16,
+    "when": "normal 32x32 character drawn at (x,y)"
+  }
+}
