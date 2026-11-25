@@ -1,6 +1,7 @@
 import java.awt.Color;
 import java.awt.Graphics;
 import java.awt.Graphics2D;
+import java.awt.Rectangle;
 import java.awt.RenderingHints;
 import java.awt.event.KeyEvent;
 import java.awt.event.KeyListener;
@@ -11,28 +12,27 @@ import javax.swing.JPanel;
 import javax.swing.SwingUtilities;
 import javax.swing.Timer;
 
-// add j unit
-
 public class main extends JPanel implements KeyListener {
-    int scale = 3;
-    Knight knight = new Knight(250, 200, scale);
-    Dungeon dungeon = new Dungeon(scale);
-    Slime slime = new Slime(3, 4, scale);
+    private int scale = 3;
+    private Knight knight = new Knight(250, 200, scale);
+    private Dungeon dungeon = new Dungeon(scale);
+    private Slime slime = new Slime(3, 4, scale);
 
-    boolean wHeld = false;
-    boolean aHeld = false;
-    boolean sHeld = false;
-    boolean dHeld = false;
+    private boolean wHeld = false;
+    private boolean aHeld = false;
+    private boolean sHeld = false;
+    private boolean dHeld = false;
 
     // sets up the panel + mouse clicks + the game loop at roughly 60 fps
-    main() {
+    public main() {
         setBackground(Color.DARK_GRAY);
         setFocusable(true);
         addKeyListener(this);
 
         addMouseListener(new MouseAdapter() {
+            @Override
             public void mousePressed(MouseEvent e) {
-                if (knight.dead) return;
+                if (knight.isDead()) return;
                 if (SwingUtilities.isRightMouseButton(e)) {
                     knight.spin();
                 } else {
@@ -46,8 +46,8 @@ public class main extends JPanel implements KeyListener {
     }
 
     // runs every tick : moves n updates the knight then redraws
-    void gameLoop() {
-        if (knight.dead) {
+    private void gameLoop() {
+        if (knight.isDead()) {
             repaint();
             return;
         }
@@ -64,12 +64,12 @@ public class main extends JPanel implements KeyListener {
         if (slime != null) {
             slime.update(knight, dungeon);
 
-            java.awt.Rectangle swing = knight.attackBox();
+            Rectangle swing = knight.attackBox();
             if (swing != null && swing.intersects(slime.hitbox())) {
-                slime.takeHit(knight.damage);
-                knight.hitLanded = true;
+                slime.takeHit(knight.getDamage());
+                knight.markHitLanded();
             }
-            if (slime.dead) {
+            if (slime.isDead()) {
                 slime = null;
             }
         }
@@ -77,7 +77,7 @@ public class main extends JPanel implements KeyListener {
     }
 
     // corner slash if 2 keys are held or else just a normal attack
-    void attack() {
+    private void attack() {
         if (wHeld && aHeld) {
             knight.cornerSlash("up_left");
         } else if (wHeld && dHeld) {
@@ -92,6 +92,7 @@ public class main extends JPanel implements KeyListener {
     }
 
     // draws the map + knight + controls
+    @Override
     protected void paintComponent(Graphics g) {
         super.paintComponent(g);
 
@@ -102,7 +103,7 @@ public class main extends JPanel implements KeyListener {
         if (slime != null) slime.draw(g);
         knight.draw(g);
 
-        if (knight.dead) {
+        if (knight.isDead()) {
             g.setColor(Color.RED);
             g.drawString("YOU DIED - press R to restart", getWidth() / 2 - 90, getHeight() / 2);
         }
@@ -110,10 +111,11 @@ public class main extends JPanel implements KeyListener {
         g.setColor(Color.WHITE);
         g.drawString("WASD: move   Left click: attack", 10, 20);
         g.drawString("Right click: spin   Q: block   H: damage test   R: new room", 10, 40);
-        g.drawString("Animation: " + knight.currentName, 10, 60);
+        g.drawString("Animation: " + knight.getCurrentAnimationName(), 10, 60);
     }
 
     // handles key presses for movement n actions
+    @Override
     public void keyPressed(KeyEvent e) {
         int key = e.getKeyCode();
 
@@ -128,17 +130,17 @@ public class main extends JPanel implements KeyListener {
     }
 
     // new random room n puts the knight back in the middle - just for testing the gen
-    void newRoom() {
+    private void newRoom() {
         dungeon.newRoom();
-        if (knight.dead) {
+        if (knight.isDead()) {
             knight = new Knight(250, 200, scale);
         }
-        knight.x = 250;
-        knight.y = 200;
+        knight.setPosition(250, 200);
         slime = new Slime(3, 4, scale);
     }
 
     // stops moving when u let go of a key
+    @Override
     public void keyReleased(KeyEvent e) {
         int key = e.getKeyCode();
 
@@ -151,6 +153,7 @@ public class main extends JPanel implements KeyListener {
     }
 
     // not used but KeyListener needs it for some reason?? note : check docs later
+    @Override
     public void keyTyped(KeyEvent e) {
     }
 

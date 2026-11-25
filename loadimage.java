@@ -6,7 +6,7 @@ import java.io.IOException;
 public class loadimage {
 
     // loads 1 img from a file path
-    static BufferedImage loadImage(String path) {
+    public static BufferedImage loadImage(String path) {
         try {
             return ImageIO.read(new File(path));
         } catch (IOException e) {
@@ -16,19 +16,19 @@ public class loadimage {
     }
 
     // chops 1 16x16 tile outta a tileset - col n row are in tiles not px
-    static BufferedImage cutTile(BufferedImage sheet, int col, int row) {
+    public static BufferedImage cutTile(BufferedImage sheet, int col, int row) {
         return sheet.getSubimage(col * 16, row * 16, 16, 16);
     }
 
     // chops a tile thats bigger than 16x16 - wide n tall are in tiles too
-    static BufferedImage cutBigTile(BufferedImage sheet, int col, int row, int wide, int tall) {
+    public static BufferedImage cutBigTile(BufferedImage sheet, int col, int row, int wide, int tall) {
         return sheet.getSubimage(col * 16, row * 16, wide * 16, tall * 16);
     }
 
     // chops a horizontal strip into square frames - frame size = img height
-    static BufferedImage[] loadStrip(String path) {
+    public static BufferedImage[] loadStrip(String path) {
         BufferedImage sheet = loadImage(path);
-        int frameSize = sheet.getHeight(); 
+        int frameSize = sheet.getHeight();
         int frameCount = sheet.getWidth() / frameSize;
         BufferedImage[] frames = new BufferedImage[frameCount];
 

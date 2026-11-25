@@ -4,30 +4,30 @@ import java.awt.image.BufferedImage;
 import java.util.HashMap;
 
 public class Knight {
-    String folder = "Knight_Animations/";
-    int baseSize = 32;
-    int speed = 2;
+    private final String folder = "Knight_Animations/";
+    private final int baseSize = 32;
+    private final int speed = 2;
 
-    HashMap<String, Animation> animations = new HashMap<>();
-    Animation current;
-    String currentName = "";
+    private final HashMap<String, Animation> animations = new HashMap<>();
+    private Animation current;
+    private String currentName = "";
 
-    int x;
-    int y;
-    int scale;
-    String facing = "down";
-    boolean busy = false;
-    boolean holdingBlock = false;
-    String facingAfterAction = "";
+    private int x;
+    private int y;
+    private final int scale;
+    private String facing = "down";
+    private boolean busy = false;
+    private boolean holdingBlock = false;
+    private String facingAfterAction = "";
 
-    int maxHp = 100;
-    int hp = maxHp;
-    int damage = 50;
-    boolean dead = false;
-    boolean hitLanded = false;
+    private final int maxHp = 100;
+    private int hp = maxHp;
+    private final int damage = 50;
+    private boolean dead = false;
+    private boolean hitLanded = false;
 
     // makes the knight n loads all his anims
-    Knight(int x, int y, int scale) {
+    public Knight(int x, int y, int scale) {
         this.x = x;
         this.y = y;
         this.scale = scale;
@@ -36,7 +36,7 @@ public class Knight {
     }
 
     // loads every strip from the Knight_Animations folder
-    void loadAnimations() {
+    private void loadAnimations() {
         String[] directions = {"up", "down", "left", "right"};
 
         for (String dir : directions) {
@@ -65,14 +65,14 @@ public class Knight {
     }
 
     // shoves back anim frames that were offset in their pngs
-    void fixAttackOffsets() {
-        animations.get("attack_down").offsetY = new int[]{13, 11, 14};
-        animations.get("attack_left").offsetX = new int[]{-8, -5, -5};
-        animations.get("attack_right").offsetX = new int[]{8, 5, 5};
+    private void fixAttackOffsets() {
+        animations.get("attack_down").setOffsetY(new int[]{13, 11, 14});
+        animations.get("attack_left").setOffsetX(new int[]{-8, -5, -5});
+        animations.get("attack_right").setOffsetX(new int[]{8, 5, 5});
     }
 
     // swaps anim n restarts it if its new
-    void play(String name) {
+    private void play(String name) {
         if (name.equals(currentName)) {
             return;
         }
@@ -82,7 +82,7 @@ public class Knight {
     }
 
     // starts an action like an attack but skips it if ones already going
-    void startAction(String name, String endFacing) {
+    private void startAction(String name, String endFacing) {
         if (busy) {
             return;
         }
@@ -93,7 +93,7 @@ public class Knight {
     }
 
     // moves the knight but keeps action anims going while moving
-    void move(int dx, int dy, Dungeon dungeon) {
+    public void move(int dx, int dy, Dungeon dungeon) {
         x += dx * speed;
         if (dungeon.hitsWall(hitbox())) {
             x -= dx * speed;
@@ -129,7 +129,7 @@ public class Knight {
     }
 
     // turns block/attack/hurt to face the new dir w/o restarting it
-    void turnAction() {
+    private void turnAction() {
         String action = currentName.split("_")[0];
         if (!action.equals("block") && !action.equals("attack") && !action.equals("hurt")) {
             return;
@@ -141,20 +141,19 @@ public class Knight {
         }
 
         Animation next = animations.get(newName);
-        next.currentFrame = current.currentFrame;
-        next.counter = current.counter;
+        next.copyProgressFrom(current);
         current = next;
         currentName = newName;
         facingAfterAction = facing;
     }
 
     // normal poke attack whichever way hes facing
-    void attack() {
+    public void attack() {
         startAction("attack_" + facing, facing);
     }
 
     // diagonal sweep n he ends up facing where the slash finishes
-    void cornerSlash(String corner) {
+    public void cornerSlash(String corner) {
         String endFacing = switch (corner) {
             case "up_left" -> "left";
             case "up_right" -> "up";
@@ -165,35 +164,35 @@ public class Knight {
     }
 
     // shield up whichever way hes facing
-    void block() {
+    public void block() {
         holdingBlock = true;
         startAction("block_" + facing, facing);
     }
 
     // shield down when u let go of block
-    void stopBlock() {
+    public void stopBlock() {
         holdingBlock = false;
     }
 
     // 360 spin attack
-    void spin() {
+    public void spin() {
         startAction("spin", facing);
     }
 
     // hurt anim in the facing dir - this one cuts off whatevers playing
-    void hurt() {
+    public void hurt() {
         busy = false;
         startAction("hurt_" + facing, facing);
     }
 
     // true on the frame an attack should actually do dmg
-    boolean isHitFrame() {
+    private boolean isHitFrame() {
         boolean attacking = currentName.startsWith("attack_") || currentName.startsWith("corner_");
-        return attacking && current.currentFrame == 1;
+        return attacking && current.getCurrentFrame() == 1;
     }
 
     // area the current swing hits, or null if its not a hit frame / already hit something
-    Rectangle attackBox() {
+    public Rectangle attackBox() {
         if (hitLanded) {
             return null;
         }
@@ -201,7 +200,7 @@ public class Knight {
         int cx = x + 16 * s;
         int cy = y + 20 * s;
 
-        if (currentName.equals("spin") && current.currentFrame > 0) {
+        if (currentName.equals("spin") && current.getCurrentFrame() > 0) {
             return new Rectangle(cx - 20 * s, cy - 20 * s, 40 * s, 40 * s);
         }
         if (!isHitFrame()) {
@@ -214,7 +213,7 @@ public class Knight {
         return reach(facing, cx, cy);
     }
 
-    Rectangle reach(String dir, int cx, int cy) {
+    private Rectangle reach(String dir, int cx, int cy) {
         int s = scale;
         return switch (dir) {
             case "up" -> new Rectangle(cx - 12 * s, cy - 20 * s, 24 * s, 20 * s);
@@ -226,7 +225,7 @@ public class Knight {
 
     // blocked if the shield is up n facing the side the hit came from
     // returns true if the hit got blocked
-    boolean takeHit(int amount, int fromX, int fromY) {
+    public boolean takeHit(int amount, int fromX, int fromY) {
         if (dead) {
             return false;
         }
@@ -241,7 +240,7 @@ public class Knight {
         return false;
     }
 
-    String directionTo(int px, int py) {
+    public String directionTo(int px, int py) {
         Rectangle feet = hitbox();
         int dx = px - (int) feet.getCenterX();
         int dy = py - (int) feet.getCenterY();
@@ -252,12 +251,12 @@ public class Knight {
     }
 
     // the knights feet - the bit that bumps into walls
-    Rectangle hitbox() {
+    public Rectangle hitbox() {
         return new Rectangle(x + 10 * scale, y + 24 * scale, 12 * scale, 8 * scale);
     }
 
     // updates the anim n goes back to idle when an action's done
-    void update() {
+    public void update() {
         current.update();
 
         if (holdingBlock && currentName.startsWith("block_")) {
@@ -272,15 +271,45 @@ public class Knight {
     }
 
     // draws the knight - 64px frames get shifted back 16px so he stays put
-    void draw(Graphics g) {
+    public void draw(Graphics g) {
         BufferedImage frame = current.getFrame();
         int size = frame.getWidth();
         int offset = (baseSize - size) / 2;
 
-        int drawX = x + (offset + current.offsetX[current.currentFrame]) * scale;
-        int drawY = y + (offset + current.offsetY[current.currentFrame]) * scale;
+        int drawX = x + (offset + current.getOffsetX()) * scale;
+        int drawY = y + (offset + current.getOffsetY()) * scale;
         g.drawImage(frame, drawX, drawY, size * scale, size * scale, null);
 
         HealthBar.draw(g, x + 8 * scale, y, 16 * scale, hp, maxHp);
+    }
+
+    // stops the current swing hitting the same enemy again on later frames
+    public void markHitLanded() {
+        hitLanded = true;
+    }
+
+    public void setPosition(int x, int y) {
+        this.x = x;
+        this.y = y;
+    }
+
+    public boolean isDead() {
+        return dead;
+    }
+
+    public int getDamage() {
+        return damage;
+    }
+
+    public int getHp() {
+        return hp;
+    }
+
+    public String getFacing() {
+        return facing;
+    }
+
+    public String getCurrentAnimationName() {
+        return currentName;
     }
 }

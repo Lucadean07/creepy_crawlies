@@ -1,16 +1,16 @@
 import java.awt.image.BufferedImage;
 
 public class Animation {
-    BufferedImage[] frames;
-    int frameDelay;
-    boolean loop;
-    int counter = 0;
-    int currentFrame = 0;
-    int[] offsetX;
-    int[] offsetY;
+    private final BufferedImage[] frames;
+    private final int frameDelay;
+    private final boolean loop;
+    private int counter = 0;
+    private int currentFrame = 0;
+    private int[] offsetX;
+    private int[] offsetY;
 
     // frameDelay how many ticks each frame stays up
-    Animation(BufferedImage[] frames, int frameDelay, boolean loop) {
+    public Animation(BufferedImage[] frames, int frameDelay, boolean loop) {
         this.frames = frames;
         this.frameDelay = frameDelay;
         this.loop = loop;
@@ -19,7 +19,7 @@ public class Animation {
     }
 
     // bumps the anim on by 1 tick
-    void update() {
+    public void update() {
         counter++;
         if (counter >= frameDelay) {
             counter = 0;
@@ -32,18 +32,45 @@ public class Animation {
     }
 
     // restarts the anim from frame 0
-    void reset() {
+    public void reset() {
         counter = 0;
         currentFrame = 0;
     }
 
     // true once a non looping anim hits its last frame
-    boolean isFinished() {
+    public boolean isFinished() {
         return !loop && currentFrame == frames.length - 1 && counter == frameDelay - 1;
     }
 
     // gives back the frame to draw rn
-    BufferedImage getFrame() {
+    public BufferedImage getFrame() {
         return frames[currentFrame];
+    }
+
+    public int getCurrentFrame() {
+        return currentFrame;
+    }
+
+    // pixel nudge for the current frame, for sprites that sit off-centre in their png
+    public int getOffsetX() {
+        return offsetX[currentFrame];
+    }
+
+    public int getOffsetY() {
+        return offsetY[currentFrame];
+    }
+
+    public void setOffsetX(int[] offsetX) {
+        this.offsetX = offsetX;
+    }
+
+    public void setOffsetY(int[] offsetY) {
+        this.offsetY = offsetY;
+    }
+
+    // carries on from the same point as another anim, used when the knight turns mid-action
+    public void copyProgressFrom(Animation other) {
+        currentFrame = other.currentFrame;
+        counter = other.counter;
     }
 }

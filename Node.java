@@ -1,12 +1,12 @@
 public class Node {
-    int col;
-    int row;
-    int g;
-    int h;
-    Node parent;
+    private final int col;
+    private final int row;
+    private final int g;
+    private final int h;
+    private final Node parent;
 
     // 1 tile in the a star search
-    Node(int col, int row, int g, int h, Node parent) {
+    public Node(int col, int row, int g, int h, Node parent) {
         this.col = col;
         this.row = row;
         this.g = g;
@@ -15,7 +15,23 @@ public class Node {
     }
 
     // total score - lowest gets checked first
-    int f() {
+    public int f() {
         return g + h;
+    }
+
+    public int getCol() {
+        return col;
+    }
+
+    public int getRow() {
+        return row;
+    }
+
+    public int getG() {
+        return g;
+    }
+
+    public Node getParent() {
+        return parent;
     }
 }

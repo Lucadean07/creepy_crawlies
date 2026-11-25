@@ -2,7 +2,7 @@ import java.awt.Color;
 import java.awt.Graphics;
 
 public class HealthBar {
-    static void draw(Graphics g, int x, int y, int width, int hp, int maxHp) {
+    public static void draw(Graphics g, int x, int y, int width, int hp, int maxHp) {
         int height = 5;
         g.setColor(Color.BLACK);
         g.fillRect(x - 1, y - 1, width + 2, height + 2);

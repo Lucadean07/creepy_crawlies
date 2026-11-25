@@ -4,27 +4,27 @@ import java.awt.image.BufferedImage;
 import java.util.Random;
 
 public class Dungeon {
-    String tileset = "GB Paper Dungeon/Tileset/2023-10-08-203745-GB Dungeon Tileset.png";
-    String decoSheet = "GB Paper Dungeon/Tileset/2023-10-08-203751-Decorations .png";
-    int scale;
-    int tileSize;
-    int cols = 13;
-    int rows = 9;
-    Random random = new Random();
+    private String tileset = "GB Paper Dungeon/Tileset/2023-10-08-203745-GB Dungeon Tileset.png";
+    private String decoSheet = "GB Paper Dungeon/Tileset/2023-10-08-203751-Decorations .png";
+    private int scale;
+    private int tileSize;
+    private int cols = 13;
+    private int rows = 9;
+    private Random random = new Random();
 
-    Tile[] floors;
-    Tile[] walls;
-    Tile floor;
-    Tile wall;
-    Tile pot;
-    Tile barrel;
-    Tile door;
+    private Tile[] floors;
+    private Tile[] walls;
+    private Tile floor;
+    private Tile wall;
+    private Tile pot;
+    private Tile barrel;
+    private Tile door;
 
     // # = wall  . = floor  p = pot  b = barrel  D = door  + = covered by a big tile
-    char[][] map;
+    private char[][] map;
 
     // chops the tiles outta the sheets n makes the 1st room
-    Dungeon(int scale) {
+    public Dungeon(int scale) {
         this.scale = scale;
         tileSize = 16 * scale;
 
@@ -46,7 +46,7 @@ public class Dungeon {
     }
 
     // makes a fresh random room that fills the screen
-    void newRoom() {
+    public void newRoom() {
         floor = floors[random.nextInt(floors.length)];
         wall = walls[random.nextInt(walls.length)];
         map = new char[rows][cols];
@@ -91,7 +91,7 @@ public class Dungeon {
     }
 
     // turns a map char into its tile - null means another tile covers this cell
-    Tile getTile(char c) {
+    private Tile getTile(char c) {
         return switch (c) {
             case '#' -> wall;
             case 'p' -> pot;
@@ -103,36 +103,36 @@ public class Dungeon {
     }
 
     // draws every tile on the map with floor underneath so decos have a bg
-    void draw(Graphics g) {
+    public void draw(Graphics g) {
         for (int row = 0; row < rows; row++) {
             for (int col = 0; col < cols; col++) {
                 Tile tile = getTile(map[row][col]);
                 if (tile != null) {
                     int x = col * tileSize;
                     int y = row * tileSize;
-                    g.drawImage(floor.image, x, y, tileSize, tileSize, null);
-                    g.drawImage(tile.image, x, y, tile.image.getWidth() * scale, tile.image.getHeight() * scale, null);
+                    g.drawImage(floor.getImage(), x, y, tileSize, tileSize, null);
+                    g.drawImage(tile.getImage(), x, y, tile.getImage().getWidth() * scale, tile.getImage().getHeight() * scale, null);
                 }
             }
         }
     }
 
     // true if the cell is inside the room n not solid
-    boolean isWalkable(int col, int row) {
+    public boolean isWalkable(int col, int row) {
         if (col < 0 || row < 0 || col >= cols || row >= rows) {
             return false;
         }
         Tile tile = getTile(map[row][col]);
-        return tile != null && !tile.solid;
+        return tile != null && !tile.isSolid();
     }
 
     // true if the box hits any solid tile
-    boolean hitsWall(Rectangle box) {
+    public boolean hitsWall(Rectangle box) {
         for (int row = 0; row < rows; row++) {
             for (int col = 0; col < cols; col++) {
                 Tile tile = getTile(map[row][col]);
-                if (tile != null && tile.solid) {
-                    Rectangle tileBox = new Rectangle(col * tileSize, row * tileSize, tile.image.getWidth() * scale, tile.image.getHeight() * scale);
+                if (tile != null && tile.isSolid()) {
+                    Rectangle tileBox = new Rectangle(col * tileSize, row * tileSize, tile.getImage().getWidth() * scale, tile.getImage().getHeight() * scale);
                     if (box.intersects(tileBox)) {
                         return true;
                     }
@@ -140,5 +140,13 @@ public class Dungeon {
             }
         }
         return false;
+    }
+
+    public int getCols() {
+        return cols;
+    }
+
+    public int getRows() {
+        return rows;
     }
 }
