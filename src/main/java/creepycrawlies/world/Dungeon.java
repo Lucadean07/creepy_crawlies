@@ -1,7 +1,11 @@
+package creepycrawlies.world;
+
 import java.awt.Graphics;
 import java.awt.Rectangle;
 import java.awt.image.BufferedImage;
 import java.util.Random;
+
+import creepycrawlies.graphics.ImageLoader;
 
 public class Dungeon {
     private String tileset = "GB Paper Dungeon/Tileset/2023-10-08-203745-GB Dungeon Tileset.png";
@@ -28,19 +32,19 @@ public class Dungeon {
         this.scale = scale;
         tileSize = 16 * scale;
 
-        BufferedImage sheet = loadimage.loadImage(tileset);
+        BufferedImage sheet = ImageLoader.loadImage(tileset);
         floors = new Tile[] {
-            new Tile(loadimage.cutTile(sheet, 0, 1), false),
-            new Tile(loadimage.cutTile(sheet, 4, 1), false),
+            new Tile(ImageLoader.cutTile(sheet, 0, 1), false),
+            new Tile(ImageLoader.cutTile(sheet, 4, 1), false),
         };
         walls = new Tile[] {
-            new Tile(loadimage.cutTile(sheet, 8, 10), true),
+            new Tile(ImageLoader.cutTile(sheet, 8, 10), true),
         };
-        door = new Tile(loadimage.cutBigTile(sheet, 12, 0, 2, 2), true);
+        door = new Tile(ImageLoader.cutBigTile(sheet, 12, 0, 2, 2), true);
 
-        BufferedImage decos = loadimage.loadImage(decoSheet);
-        pot = new Tile(loadimage.cutTile(decos, 0, 1), true);
-        barrel = new Tile(loadimage.cutTile(decos, 0, 3), true);
+        BufferedImage decos = ImageLoader.loadImage(decoSheet);
+        pot = new Tile(ImageLoader.cutTile(decos, 0, 1), true);
+        barrel = new Tile(ImageLoader.cutTile(decos, 0, 3), true);
 
         newRoom();
     }

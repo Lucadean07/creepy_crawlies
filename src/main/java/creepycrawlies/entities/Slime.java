@@ -1,8 +1,16 @@
+package creepycrawlies.entities;
+
 import java.awt.Graphics;
 import java.awt.Point;
 import java.awt.Rectangle;
 import java.awt.image.BufferedImage;
 import java.util.ArrayList;
+
+import creepycrawlies.ai.Node;
+import creepycrawlies.graphics.Animation;
+import creepycrawlies.graphics.HealthBar;
+import creepycrawlies.graphics.ImageLoader;
+import creepycrawlies.world.Dungeon;
 
 public class Slime {
     private String sheetPath = "GB Paper Dungeon/Characters/Enemies/Slime Paper GB.png";
@@ -46,15 +54,15 @@ public class Slime {
 
     // each frame is 1 tile wide n 2 tiles tall
     private void loadAnimations() {
-        BufferedImage sheet = loadimage.loadImage(sheetPath);
+        BufferedImage sheet = ImageLoader.loadImage(sheetPath);
 
         BufferedImage[] idleFrames = {
-            loadimage.cutBigTile(sheet, 0, 0, 1, 2),
-            loadimage.cutBigTile(sheet, 1, 0, 1, 2),
+            ImageLoader.cutBigTile(sheet, 0, 0, 1, 2),
+            ImageLoader.cutBigTile(sheet, 1, 0, 1, 2),
         };
         BufferedImage[] hopFrames = {
-            loadimage.cutBigTile(sheet, 2, 0, 1, 2),
-            loadimage.cutBigTile(sheet, 3, 0, 1, 2),
+            ImageLoader.cutBigTile(sheet, 2, 0, 1, 2),
+            ImageLoader.cutBigTile(sheet, 3, 0, 1, 2),
         };
 
         idle = new Animation(idleFrames, 15, true);

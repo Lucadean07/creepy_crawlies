@@ -1,3 +1,5 @@
+package creepycrawlies.game;
+
 import java.awt.Color;
 import java.awt.Graphics;
 import java.awt.Graphics2D;
@@ -12,7 +14,11 @@ import javax.swing.JPanel;
 import javax.swing.SwingUtilities;
 import javax.swing.Timer;
 
-public class main extends JPanel implements KeyListener {
+import creepycrawlies.entities.Knight;
+import creepycrawlies.entities.Slime;
+import creepycrawlies.world.Dungeon;
+
+public class Game extends JPanel implements KeyListener {
     private int scale = 3;
     private Knight knight = new Knight(250, 200, scale);
     private Dungeon dungeon = new Dungeon(scale);
@@ -24,7 +30,7 @@ public class main extends JPanel implements KeyListener {
     private boolean dHeld = false;
 
     // sets up the panel + mouse clicks + the game loop at roughly 60 fps
-    public main() {
+    public Game() {
         setBackground(Color.DARK_GRAY);
         setFocusable(true);
         addKeyListener(this);
@@ -160,7 +166,7 @@ public class main extends JPanel implements KeyListener {
     // opens the game window
     public static void main(String[] args) {
         JFrame frame = new JFrame("Creepy Crawlies");
-        frame.add(new main());
+        frame.add(new Game());
         frame.setSize(640, 480);
         frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         frame.setLocationRelativeTo(null);

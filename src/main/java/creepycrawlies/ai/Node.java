@@ -1,3 +1,5 @@
+package creepycrawlies.ai;
+
 public class Node {
     private final int col;
     private final int row;

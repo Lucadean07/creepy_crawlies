@@ -1,9 +1,11 @@
+package creepycrawlies.graphics;
+
 import javax.imageio.ImageIO;
 import java.awt.image.BufferedImage;
 import java.io.File;
 import java.io.IOException;
 
-public class loadimage {
+public class ImageLoader {
 
     // loads 1 img from a file path
     public static BufferedImage loadImage(String path) {

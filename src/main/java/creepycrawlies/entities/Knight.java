@@ -1,7 +1,14 @@
+package creepycrawlies.entities;
+
 import java.awt.Graphics;
 import java.awt.Rectangle;
 import java.awt.image.BufferedImage;
 import java.util.HashMap;
+
+import creepycrawlies.graphics.Animation;
+import creepycrawlies.graphics.HealthBar;
+import creepycrawlies.graphics.ImageLoader;
+import creepycrawlies.world.Dungeon;
 
 public class Knight {
     private final String folder = "Knight_Animations/";
@@ -40,10 +47,10 @@ public class Knight {
         String[] directions = {"up", "down", "left", "right"};
 
         for (String dir : directions) {
-            BufferedImage[] run = loadimage.loadStrip(folder + "01_Run/run_" + dir + ".png");
-            BufferedImage[] block = loadimage.loadStrip(folder + "02_Block/block_" + dir + ".png");
-            BufferedImage[] attack = loadimage.loadStrip(folder + "05_Original_Attacks/attack_" + dir + ".png");
-            BufferedImage[] hurt = loadimage.loadStrip(folder + "03_Hurt/hurt_" + dir + ".png");
+            BufferedImage[] run = ImageLoader.loadStrip(folder + "01_Run/run_" + dir + ".png");
+            BufferedImage[] block = ImageLoader.loadStrip(folder + "02_Block/block_" + dir + ".png");
+            BufferedImage[] attack = ImageLoader.loadStrip(folder + "05_Original_Attacks/attack_" + dir + ".png");
+            BufferedImage[] hurt = ImageLoader.loadStrip(folder + "03_Hurt/hurt_" + dir + ".png");
             BufferedImage[] idle = {run[0]};
 
             animations.put("idle_" + dir, new Animation(idle, 1, true));
@@ -57,11 +64,11 @@ public class Knight {
 
         String[] corners = {"up_left", "up_right", "down_left", "down_right"};
         for (String corner : corners) {
-            BufferedImage[] slash = loadimage.loadStrip(folder + "06_Corner_Attacks/corner_slash_" + corner + ".png");
+            BufferedImage[] slash = ImageLoader.loadStrip(folder + "06_Corner_Attacks/corner_slash_" + corner + ".png");
             animations.put("corner_" + corner, new Animation(slash, 6, false));
         }
 
-        animations.put("spin", new Animation(loadimage.loadStrip(folder + "04_Spin/spin_attack.png"), 2, false));
+        animations.put("spin", new Animation(ImageLoader.loadStrip(folder + "04_Spin/spin_attack.png"), 2, false));
     }
 
     // shoves back anim frames that were offset in their pngs
