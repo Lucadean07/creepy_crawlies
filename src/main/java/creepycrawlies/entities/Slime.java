@@ -4,9 +4,9 @@ import java.awt.Graphics;
 import java.awt.Point;
 import java.awt.Rectangle;
 import java.awt.image.BufferedImage;
-import java.util.ArrayList;
+import java.util.List;
 
-import creepycrawlies.ai.Node;
+import creepycrawlies.ai.Pathfinder;
 import creepycrawlies.graphics.Animation;
 import creepycrawlies.graphics.HealthBar;
 import creepycrawlies.graphics.ImageLoader;
@@ -97,7 +97,7 @@ public class Slime {
 
         Point start = new Point(x / tileSize, y / tileSize);
         Point goal = knightTile(knight);
-        ArrayList<Point> path = findPath(start, goal, dungeon);
+        List<Point> path = Pathfinder.findPath(start, goal, dungeon);
         if (path.isEmpty()) {
             return;
         }
@@ -178,60 +178,6 @@ public class Slime {
         int col = (int) feet.getCenterX() / tileSize;
         int row = (int) feet.getCenterY() / tileSize;
         return new Point(col, row);
-    }
-
-    private ArrayList<Point> findPath(Point start, Point goal, Dungeon dungeon) {
-      
-        ArrayList<Point> path = new ArrayList<>();
-
-        ArrayList<Node> open = new ArrayList<>();
-        boolean[][] closed = new boolean[dungeon.getCols()][dungeon.getRows()];
-        int[] dirCols = {1, -1, 0, 0, 1, 1, -1, -1};
-        int[] dirRows = {0, 0, 1, -1, 1, -1, 1, -1};
-
-        int startH = heuristic(start.x, start.y, goal);
-        Node startNode = new Node(start.x, start.y, 0, startH, null);
-        open.add(startNode);
-
-        while (!open.isEmpty()) {
-            Node node = open.get(0);
-            for (Node n : open) {
-                if (n.f() < node.f()) node = n;
-            }
-            open.remove(node);
-
-            if (node.getCol() == goal.x && node.getRow() == goal.y) {
-                // walk back thru parents  skip the start tile
-                while (node.getParent() != null) {
-                    path.add(0, new Point(node.getCol(), node.getRow()));
-                    node = node.getParent();
-                }
-                return path;
-            }
-
-            if (closed[node.getCol()][node.getRow()]) continue;
-            closed[node.getCol()][node.getRow()] = true;
-
-            for (int i = 0; i < 8; i++) {
-                int c = node.getCol() + dirCols[i];
-                int r = node.getRow() + dirRows[i];
-                if (!dungeon.isWalkable(c, r) || closed[c][r]) continue;
-
-                // diagonal movement: costs 14 vs 10 straight, n cant cut past a wall corner
-                boolean diagonal = dirCols[i] != 0 && dirRows[i] != 0;
-                if (diagonal && (!dungeon.isWalkable(node.getCol() + dirCols[i], node.getRow()) || !dungeon.isWalkable(node.getCol(), node.getRow() + dirRows[i]))) continue;
-
-                int h = heuristic(c, r, goal);
-                open.add(new Node(c, r, node.getG() + (diagonal ? 14 : 10), h, node));
-            }
-        }
-        return path;
-    }
-
-    private int heuristic(int col, int row, Point goal) {
-        int dx = Math.abs(col - goal.x);
-        int dy = Math.abs(row - goal.y);
-        return 10 * Math.max(dx, dy) + 4 * Math.min(dx, dy);
     }
 
     // the sprite is 2 tiles tall so it gets drawn 1 tile up

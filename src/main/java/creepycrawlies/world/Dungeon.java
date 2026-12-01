@@ -5,9 +5,10 @@ import java.awt.Rectangle;
 import java.awt.image.BufferedImage;
 import java.util.Random;
 
+import creepycrawlies.ai.WalkableGrid;
 import creepycrawlies.graphics.ImageLoader;
 
-public class Dungeon {
+public class Dungeon implements WalkableGrid {
     private String tileset = "GB Paper Dungeon/Tileset/2023-10-08-203745-GB Dungeon Tileset.png";
     private String decoSheet = "GB Paper Dungeon/Tileset/2023-10-08-203751-Decorations .png";
     private int scale;
@@ -122,6 +123,7 @@ public class Dungeon {
     }
 
     // true if the cell is inside the room n not solid
+    @Override
     public boolean isWalkable(int col, int row) {
         if (col < 0 || row < 0 || col >= cols || row >= rows) {
             return false;
@@ -146,10 +148,12 @@ public class Dungeon {
         return false;
     }
 
+    @Override
     public int getCols() {
         return cols;
     }
 
+    @Override
     public int getRows() {
         return rows;
     }
