@@ -22,7 +22,7 @@ public class Game extends JPanel implements KeyListener {
     private int scale = 3;
     private Knight knight = new Knight(250, 200, scale);
     private Dungeon dungeon = new Dungeon(scale);
-    private Slime slime = new Slime(3, 4, scale);
+    private Slime slime = new Slime(Dungeon.SLIME_SPAWN_COL, Dungeon.SLIME_SPAWN_ROW, scale);
 
     private boolean wHeld = false;
     private boolean aHeld = false;
@@ -142,7 +142,7 @@ public class Game extends JPanel implements KeyListener {
             knight = new Knight(250, 200, scale);
         }
         knight.setPosition(250, 200);
-        slime = new Slime(3, 4, scale);
+        slime = new Slime(Dungeon.SLIME_SPAWN_COL, Dungeon.SLIME_SPAWN_ROW, scale);
     }
 
     // stops moving when u let go of a key
