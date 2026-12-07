@@ -98,8 +98,9 @@ public class Dungeon implements WalkableGrid {
             int col = 1 + random.nextInt(COLS - 2);
             boolean inFrontOfDoor = row == 2 && (col == DOOR_COL || col == DOOR_COL + 1);
             boolean playerSpawn = col >= SPAWN_MIN_COL && col <= SPAWN_MAX_COL && row >= SPAWN_MIN_ROW && row <= SPAWN_MAX_ROW;
+            boolean slimeSpawn = col == SLIME_SPAWN_COL && row == SLIME_SPAWN_ROW;
 
-            if (map[row][col] == '.' && !inFrontOfDoor && !playerSpawn) {
+            if (map[row][col] == '.' && !inFrontOfDoor && !playerSpawn && !slimeSpawn) {
                 if (random.nextBoolean()) {
                     map[row][col] = 'p';
                 } else {
