@@ -22,6 +22,10 @@ public class Animation {
 
     // bumps the anim on by 1 tick
     public void update() {
+        // freeze once finished, otherwise the counter wraps n isFinished flips back to false next tick
+        if (isFinished()) {
+            return;
+        }
         counter++;
         if (counter >= frameDelay) {
             counter = 0;
