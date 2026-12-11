@@ -13,6 +13,13 @@ public class Animation {
 
     // frameDelay how many ticks each frame stays up
     public Animation(BufferedImage[] frames, int frameDelay, boolean loop) {
+        // fail straight away with a clear message instead of crashing later in getFrame or update
+        if (frames == null || frames.length == 0) {
+            throw new IllegalArgumentException("An animation needs at least one frame");
+        }
+        if (frameDelay < 1) {
+            throw new IllegalArgumentException("frameDelay must be at least 1 tick, was " + frameDelay);
+        }
         this.frames = frames;
         this.frameDelay = frameDelay;
         this.loop = loop;
