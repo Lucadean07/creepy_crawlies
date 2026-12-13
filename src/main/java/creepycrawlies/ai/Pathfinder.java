@@ -19,6 +19,12 @@ public class Pathfinder {
     public static List<Point> findPath(Point start, Point goal, WalkableGrid grid) {
         List<Point> path = new ArrayList<>();
 
+        // the closed array is indexed by the start tile, so a start outside the grid would crash
+        boolean startInside = start.x >= 0 && start.y >= 0 && start.x < grid.getCols() && start.y < grid.getRows();
+        if (!startInside) {
+            return path;
+        }
+
         List<Node> open = new ArrayList<>();
         boolean[][] closed = new boolean[grid.getCols()][grid.getRows()];
 
