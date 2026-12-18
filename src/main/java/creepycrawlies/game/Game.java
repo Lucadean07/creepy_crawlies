@@ -3,12 +3,16 @@ package creepycrawlies.game;
 import java.awt.Color;
 import java.awt.Graphics;
 import java.awt.Graphics2D;
+import java.awt.Point;
 import java.awt.Rectangle;
 import java.awt.RenderingHints;
 import java.awt.event.KeyEvent;
 import java.awt.event.KeyListener;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Random;
 import javax.swing.JFrame;
 import javax.swing.JPanel;
 import javax.swing.SwingUtilities;
@@ -22,7 +26,17 @@ public class Game extends JPanel implements KeyListener {
     private int scale = 3;
     private Knight knight = new Knight(250, 200, scale);
     private Dungeon dungeon = new Dungeon(scale);
-    private Slime slime = new Slime(Dungeon.SLIME_SPAWN_COL, Dungeon.SLIME_SPAWN_ROW, scale);
+    private List<Slime> slimes = new ArrayList<>();
+    private Random random = new Random();
+
+    // the loop ticks every 16ms so 188 ticks is about 3 seconds
+    private static final int SLIME_SPAWN_TICKS = 188;
+    // each wave spawns between 1 n this many slimes
+    private static final int MAX_SLIMES_PER_WAVE = 3;
+    private static final int MAX_SLIMES = 10;
+    // slimes wont spawn closer than this many tiles to the knight
+    private static final int SPAWN_SAFE_DISTANCE = 3;
+    private int spawnTimer = 0;
 
     private boolean wHeld = false;
     private boolean aHeld = false;
@@ -34,6 +48,7 @@ public class Game extends JPanel implements KeyListener {
         setBackground(Color.DARK_GRAY);
         setFocusable(true);
         addKeyListener(this);
+        slimes.add(new Slime(Dungeon.SLIME_SPAWN_COL, Dungeon.SLIME_SPAWN_ROW, scale));
 
         addMouseListener(new MouseAdapter() {
             @Override
@@ -67,19 +82,64 @@ public class Game extends JPanel implements KeyListener {
 
         knight.move(dx, dy, dungeon);
         knight.update();
-        if (slime != null) {
-            slime.update(knight, dungeon);
 
-            Rectangle swing = knight.attackBox();
-            if (swing != null && swing.intersects(slime.hitbox())) {
-                slime.takeHit(knight.getDamage());
-                knight.markHitLanded();
-            }
-            if (slime.isDead()) {
-                slime = null;
+        spawnTimer++;
+        if (spawnTimer >= SLIME_SPAWN_TICKS) {
+            spawnTimer = 0;
+            int count = 1 + random.nextInt(MAX_SLIMES_PER_WAVE);
+            for (int i = 0; i < count; i++) {
+                spawnSlime();
             }
         }
+
+        // 1 swing can hit every slime it touches, then its used up
+        Rectangle swing = knight.attackBox();
+        boolean hitAny = false;
+        for (Slime slime : slimes) {
+            slime.update(knight, dungeon);
+            if (swing != null && swing.intersects(slime.hitbox())) {
+                slime.takeHit(knight.getDamage());
+                hitAny = true;
+            }
+        }
+        if (hitAny) {
+            knight.markHitLanded();
+        }
+        slimes.removeIf(Slime::isDead);
         repaint();
+    }
+
+    // puts a slime on a random free floor tile thats not right next to the knight
+    private void spawnSlime() {
+        if (slimes.size() >= MAX_SLIMES) return;
+
+        int tileSize = 16 * scale;
+        Rectangle feet = knight.hitbox();
+        int knightCol = (int) feet.getCenterX() / tileSize;
+        int knightRow = (int) feet.getCenterY() / tileSize;
+
+        List<Point> options = new ArrayList<>();
+        for (int row = 0; row < Dungeon.ROWS; row++) {
+            for (int col = 0; col < Dungeon.COLS; col++) {
+                if (!dungeon.isWalkable(col, row)) continue;
+                int dist = Math.abs(col - knightCol) + Math.abs(row - knightRow);
+                if (dist < SPAWN_SAFE_DISTANCE) continue;
+
+                Rectangle cell = new Rectangle(col * tileSize, row * tileSize, tileSize, tileSize);
+                boolean taken = false;
+                for (Slime other : slimes) {
+                    if (other.hitbox().intersects(cell)) {
+                        taken = true;
+                        break;
+                    }
+                }
+                if (!taken) options.add(new Point(col, row));
+            }
+        }
+        if (options.isEmpty()) return;
+
+        Point tile = options.get(random.nextInt(options.size()));
+        slimes.add(new Slime(tile.x, tile.y, scale));
     }
 
     // corner slash if 2 keys are held or else just a normal attack
@@ -106,7 +166,7 @@ public class Game extends JPanel implements KeyListener {
         g2.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_NEAREST_NEIGHBOR);
 
         dungeon.draw(g);
-        if (slime != null) slime.draw(g);
+        for (Slime slime : slimes) slime.draw(g);
         knight.draw(g);
 
         if (knight.isDead()) {
@@ -142,7 +202,9 @@ public class Game extends JPanel implements KeyListener {
             knight = new Knight(250, 200, scale);
         }
         knight.setPosition(250, 200);
-        slime = new Slime(Dungeon.SLIME_SPAWN_COL, Dungeon.SLIME_SPAWN_ROW, scale);
+        slimes.clear();
+        slimes.add(new Slime(Dungeon.SLIME_SPAWN_COL, Dungeon.SLIME_SPAWN_ROW, scale));
+        spawnTimer = 0;
     }
 
     // stops moving when u let go of a key
